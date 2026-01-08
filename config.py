@@ -31,6 +31,7 @@ class Config:
   
   # 로그 설정
   LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
+  HEARTBEAT_INTERVAL_SEC: int = int(os.getenv("HEARTBEAT_INTERVAL_SEC", "60"))  # 기본 60초
   
   # Dry run 모드
   DRY_RUN: bool = os.getenv("DRY_RUN", "").lower() in ("1", "true", "yes")
@@ -60,6 +61,7 @@ class Config:
     print(f"Flush Interval: {cls.FLUSH_INTERVAL_MS}ms")
     print(f"Stale 감지: {cls.STALE_SEC}초")
     print(f"로그 레벨: {cls.LOG_LEVEL}")
+    print(f"Heartbeat 간격: {cls.HEARTBEAT_INTERVAL_SEC}초")
     print(f"Dry Run: {cls.DRY_RUN}")
     print("=" * 50)
 

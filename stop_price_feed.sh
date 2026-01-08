@@ -32,6 +32,18 @@ for i in {1..10}; do
   if ! ps -p "$PID" > /dev/null 2>&1; then
     echo "✅ Price Feed가 종료되었습니다."
     rm -f "$PID_FILE"
+    
+    # 로그 로테이터도 종료
+    ROTATOR_PID_FILE="logs/log_rotator.pid"
+    if [ -f "$ROTATOR_PID_FILE" ]; then
+      ROTATOR_PID=$(cat "$ROTATOR_PID_FILE" 2>/dev/null)
+      if [ -n "$ROTATOR_PID" ] && ps -p "$ROTATOR_PID" > /dev/null 2>&1; then
+        kill "$ROTATOR_PID" 2>/dev/null
+        echo "✅ 로그 로테이터도 종료되었습니다. (PID: $ROTATOR_PID)"
+      fi
+      rm -f "$ROTATOR_PID_FILE"
+    fi
+    
     exit 0
   fi
   sleep 1
@@ -41,5 +53,17 @@ done
 echo "⚠️ 정상 종료 실패, 강제 종료 중..."
 kill -9 "$PID" 2>/dev/null
 rm -f "$PID_FILE"
+
+# 로그 로테이터도 종료
+ROTATOR_PID_FILE="logs/log_rotator.pid"
+if [ -f "$ROTATOR_PID_FILE" ]; then
+  ROTATOR_PID=$(cat "$ROTATOR_PID_FILE" 2>/dev/null)
+  if [ -n "$ROTATOR_PID" ] && ps -p "$ROTATOR_PID" > /dev/null 2>&1; then
+    kill "$ROTATOR_PID" 2>/dev/null
+    echo "✅ 로그 로테이터도 종료되었습니다. (PID: $ROTATOR_PID)"
+  fi
+  rm -f "$ROTATOR_PID_FILE"
+fi
+
 echo "✅ Price Feed가 강제 종료되었습니다."
 

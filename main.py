@@ -83,10 +83,10 @@ class PriceFeedService:
         logger.error(f"Stale 체크 오류: {e}", exc_info=True)
   
   def _heartbeat_loop(self):
-    """Heartbeat 로그 (30~60초마다)"""
+    """Heartbeat 로그"""
     while self.running:
       try:
-        time.sleep(30)  # 30초마다
+        time.sleep(Config.HEARTBEAT_INTERVAL_SEC)
         
         if not self.running:
           break

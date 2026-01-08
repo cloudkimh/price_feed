@@ -26,10 +26,28 @@ else
   echo "   가상환경이 있다면 venv/, env/, .venv/ 중 하나의 이름으로 만들어주세요."
 fi
 
+# 로그 파일 크기 제한 (10MB 초과 시 로테이션)
+LOG_FILE="logs/price_feed.log"
+if [ -f "$LOG_FILE" ]; then
+  LOG_SIZE=$(stat -f%z "$LOG_FILE" 2>/dev/null || stat -c%s "$LOG_FILE" 2>/dev/null || echo "0")
+  MAX_LOG_SIZE=$((10 * 1024 * 1024))  # 10MB
+  
+  if [ "$LOG_SIZE" -gt "$MAX_LOG_SIZE" ]; then
+    echo "📦 로그 파일이 10MB를 초과했습니다. 로테이션 중..."
+    mv "$LOG_FILE" "${LOG_FILE}.old"
+    touch "$LOG_FILE"
+  fi
+fi
+
 # Price Feed 실행
 echo "Price Feed 실행 중..."
-nohup $PYTHON_CMD main.py > logs/price_feed.log 2>&1 &
+nohup $PYTHON_CMD main.py >> "$LOG_FILE" 2>&1 &
 echo $! > logs/price_feed.pid
+
+# 로그 로테이터 시작
+if [ -f "log_rotator.sh" ]; then
+  bash log_rotator.sh > /dev/null 2>&1
+fi
 
 echo ""
 echo "✅ Price Feed가 백그라운드에서 실행되었습니다."
