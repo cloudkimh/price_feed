@@ -65,6 +65,13 @@ class GateIOWSAdapter(PriceFeedAdapter):
     except json.JSONDecodeError:
       return
 
+    # 디버깅: 초기 메시지 로깅
+    if not hasattr(self, '_msg_count'):
+      self._msg_count = 0
+    if self._msg_count < 20:
+      logger.info(f"[gateio] 수신 메시지 [{self._msg_count}]: {message[:300]}")
+      self._msg_count += 1
+
     channel = data.get("channel", "")
 
     # ping → pong
