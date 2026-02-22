@@ -7,13 +7,15 @@ from typing import List, Callable, Optional
 class PriceFeedAdapter(ABC):
   """Price Feed 어댑터 베이스 클래스"""
   
-  def __init__(self, symbols: List[str]):
+  def __init__(self, symbols: List[str], exchange_name: str = ""):
     """어댑터 초기화
     
     Args:
       symbols: 구독할 심볼 리스트
+      exchange_name: 거래소 이름 (Redis 키 구분용)
     """
     self.symbols = symbols
+    self.exchange_name = exchange_name
     self.on_price_update: Optional[Callable] = None
   
   @abstractmethod

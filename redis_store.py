@@ -91,7 +91,7 @@ class RedisStore:
       tick: 가격 틱 데이터
     """
     with self._lock:
-      self._price_cache[tick.symbol] = tick
+      self._price_cache[tick.cache_key] = tick
   
   def _flush_loop(self):
     """주기적으로 Redis에 flush"""
@@ -118,8 +118,8 @@ class RedisStore:
     # Redis에 저장 (파이프라인 사용)
     try:
       pipe = self.redis_client.pipeline()
-      for symbol, tick in cache_copy.items():
-        key = Config.get_redis_key(symbol)
+      for cache_key, tick in cache_copy.items():
+        key = Config.get_redis_key(tick.exchange, tick.symbol)
         value = tick.to_redis_value()
         pipe.set(key, value)
       
@@ -139,17 +139,19 @@ class RedisStore:
           except Exception:
             pass
   
-  def get_latest_price(self, symbol: str) -> Optional[PriceTick]:
+  def get_latest_price(self, exchange: str, symbol: str) -> Optional[PriceTick]:
     """최신 가격 조회 (메모리 캐시에서)
     
     Args:
+      exchange: 거래소 이름
       symbol: 심볼
     
     Returns:
       PriceTick 또는 None
     """
+    cache_key = f"{exchange}:{symbol}" if exchange else symbol
     with self._lock:
-      return self._price_cache.get(symbol)
+      return self._price_cache.get(cache_key)
   
   def get_all_prices(self) -> Dict[str, PriceTick]:
     """모든 최신 가격 조회

@@ -32,7 +32,7 @@ class BingXWSAdapter(PriceFeedAdapter):
     Args:
       symbols: 구독할 심볼 리스트 (예: ["BTCUSDT", "ETHUSDT"])
     """
-    super().__init__(symbols)
+    super().__init__(symbols, exchange_name="bingx")
     self.ws: Optional[websocket.WebSocketApp] = None
     self.ws_thread: Optional[threading.Thread] = None
     self._connected = False
@@ -284,7 +284,7 @@ class BingXWSAdapter(PriceFeedAdapter):
             continue
       
       # PriceTick 생성 및 콜백 호출
-      tick = PriceTick(symbol=symbol, price=price, ts=ts)
+      tick = PriceTick(symbol=symbol, price=price, ts=ts, exchange=self.exchange_name)
       
       if self.on_price_update:
         self.on_price_update(tick)

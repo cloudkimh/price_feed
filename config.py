@@ -18,8 +18,15 @@ class Config:
   REDIS_DB: int = int(os.getenv("REDIS_DB", "0"))
   REDIS_KEY_PREFIX: str = os.getenv("REDIS_KEY_PREFIX", "price")
   
-  # 거래소 설정
-  EXCHANGE: str = os.getenv("EXCHANGE", "bingx").lower()
+  # 거래소 설정 (EXCHANGES 우선, 없으면 EXCHANGE 사용)
+  # 예: EXCHANGES=bingx,gateio  또는  EXCHANGE=bingx
+  _exchanges_env: str = os.getenv("EXCHANGES", "")
+  _exchange_env: str = os.getenv("EXCHANGE", "bingx")
+  EXCHANGES: List[str] = (
+    [e.strip().lower() for e in _exchanges_env.split(",") if e.strip()]
+    if _exchanges_env
+    else [_exchange_env.lower()]
+  )
   
   # 심볼 설정
   SYMBOLS_ENV: str = os.getenv("SYMBOLS", "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT")
@@ -31,22 +38,23 @@ class Config:
   
   # 로그 설정
   LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
-  HEARTBEAT_INTERVAL_SEC: int = int(os.getenv("HEARTBEAT_INTERVAL_SEC", "60"))  # 기본 60초
+  HEARTBEAT_INTERVAL_SEC: int = int(os.getenv("HEARTBEAT_INTERVAL_SEC", "60"))
   
   # Dry run 모드
   DRY_RUN: bool = os.getenv("DRY_RUN", "").lower() in ("1", "true", "yes")
   
   @classmethod
-  def get_redis_key(cls, symbol: str) -> str:
+  def get_redis_key(cls, exchange: str, symbol: str) -> str:
     """Redis 키 생성
     
     Args:
+      exchange: 거래소 이름 (예: "bingx", "gateio")
       symbol: 심볼 (예: "BTCUSDT")
     
     Returns:
       Redis 키 (예: "price:bingx:BTCUSDT:last")
     """
-    return f"{cls.REDIS_KEY_PREFIX}:{cls.EXCHANGE}:{symbol}:last"
+    return f"{cls.REDIS_KEY_PREFIX}:{exchange.lower()}:{symbol}:last"
   
   @classmethod
   def print_config(cls):
@@ -54,7 +62,7 @@ class Config:
     print("=" * 50)
     print("Price Feed 설정")
     print("=" * 50)
-    print(f"거래소: {cls.EXCHANGE}")
+    print(f"거래소: {', '.join(cls.EXCHANGES)}")
     print(f"구독 심볼: {', '.join(cls.SYMBOLS)}")
     print(f"Redis: {cls.REDIS_HOST}:{cls.REDIS_PORT}/{cls.REDIS_DB}")
     print(f"Redis Key Prefix: {cls.REDIS_KEY_PREFIX}")
