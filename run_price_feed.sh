@@ -39,8 +39,11 @@ if [ -f "$LOG_FILE" ]; then
   fi
 fi
 
+# 거래소 설정 (EXCHANGES 환경변수가 없으면 기본값 사용)
+export EXCHANGES="${EXCHANGES:-bingx,gateio}"
+
 # Price Feed 실행
-echo "Price Feed 실행 중..."
+echo "Price Feed 실행 중... (거래소: $EXCHANGES)"
 nohup $PYTHON_CMD main.py >> "$LOG_FILE" 2>&1 &
 echo $! > logs/price_feed.pid
 
